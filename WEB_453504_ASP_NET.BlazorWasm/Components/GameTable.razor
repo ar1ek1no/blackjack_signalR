@@ -1,0 +1,83 @@
+﻿@using WEB_453504_ASP_NET.Domain.Models
+@using WEB_453504_ASP_NET.BlazorWasm.Components
+
+@* Игровое поле: дилер сверху, все игроки снизу. Отдельный компонент по заданию. *@
+<div class="game-table">
+    <div class="dealer-block">
+        <div class="table-caption">
+            <span class="caption-title">Дилер</span>
+            <span class="value-badge">@State.DealerValue</span>
+        </div>
+        <div class="hand">
+            @foreach (var card in State.DealerCards)
+            {
+                <PlayingCard Card="card" />
+            }
+        </div>
+    </div>
+
+    <div class="players-block">
+        @foreach (var player in State.Players)
+        {
+            <div class="player-card @(player.IsCurrent ? "current" : "")">
+                <div class="player-head">
+                    <strong>
+                        @player.Name
+                        @if (player.IsHost)
+                        {
+                            <span class="note">&nbsp;· хост</span>
+                        }
+                        @if (player.Id == CurrentPlayerId)
+                        {
+                            <span class="note">&nbsp;· вы</span>
+                        }
+                    </strong>
+                    <span class="chips">@player.Chips фишек</span>
+                </div>
+
+                <div class="hand">
+                    @foreach (var card in player.Cards)
+                    {
+                        <PlayingCard Card="card" />
+                    }
+                </div>
+
+                <div class="player-foot">
+                    <span>Очки: @player.Value@(player.Bet > 0 ? $" · ставка {player.Bet}" : "")</span>
+                    <span class="status @StatusClass(player)">@StatusText(player)</span>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public GameStateDto State { get; set; } = new();
+
+    /// <summary>Кто смотрит страницу — чтобы подписать «вы».</summary>
+    [Parameter] public string? CurrentPlayerId { get; set; }
+
+    private static string StatusText(PlayerDto player) => player.Result switch
+    {
+        RoundResult.Win => "победа",
+        RoundResult.Lose => "проигрыш",
+        RoundResult.Push => "ничья",
+        RoundResult.Blackjack => "блэкджек!",
+        _ => player.Status switch
+        {
+            PlayerStatus.Bust => "перебор",
+            PlayerStatus.Stood => "хватит",
+            PlayerStatus.Blackjack => "блэкджек!",
+            PlayerStatus.Playing => "в игре",
+            _ => "ждёт"
+        }
+    };
+
+    private static string StatusClass(PlayerDto player) => player.Result switch
+    {
+        RoundResult.Win or RoundResult.Blackjack => "status-win",
+        RoundResult.Lose => "status-lose",
+        RoundResult.Push => "status-push",
+        _ => player.Status == PlayerStatus.Bust ? "status-lose" : "status-muted"
+    };
+}

@@ -1,0 +1,65 @@
+@page "/counter"
+@rendermode InteractiveServer
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+
+<p role="status">Current count: @currentCount</p>
+
+<EditForm Model="@formData" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="mb-3">
+        <label class="form-label" for="countInput">Новое значение (от 1 до 10)</label>
+        <InputNumber id="countInput" class="form-control" @bind-Value="formData.Count" />
+    </div>
+    <button type="submit" class="btn btn-primary">Установить</button>
+</EditForm>
+
+@if (successMessage is not null)
+{
+    <div class="alert alert-success mt-3" role="alert">@successMessage</div>
+}
+
+@code {
+    // начальное значение счётчика передаётся в строке запроса: /counter?initialCount=5
+    [SupplyParameterFromQuery(Name = "initialCount")]
+    public int? InitialCount { get; set; }
+
+    private int currentCount = 0;
+    private bool initialValueApplied = false;
+    private ButtonModel formData = new();
+    private string? successMessage;
+
+    protected override void OnParametersSet()
+    {
+        // применить значение из строки запроса только один раз, при первом показе страницы
+        if (!initialValueApplied)
+        {
+            initialValueApplied = true;
+            if (InitialCount is >= 1 and <= 10)
+            {
+                currentCount = InitialCount.Value;
+            }
+        }
+    }
+
+    private void HandleValidSubmit()
+    {
+        currentCount = formData.Count ?? 0;
+        successMessage = $"Значение {formData.Count} успешно установлено!";
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        successMessage = null;
+    }
+
+    public class ButtonModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Поле обязательно")]
+        [System.ComponentModel.DataAnnotations.Range(1, 10, ErrorMessage = "Значение должно быть между 1 и 10")]
+        public int? Count { get; set; }
+    }
+}

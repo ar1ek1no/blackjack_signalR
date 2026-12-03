@@ -1,0 +1,30 @@
+@model WEB_453504_ASP_NET.Domain.Models.CartViewModel
+
+
+
+@{
+    var categories = Model.categories;
+}
+
+
+    <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            @ViewData["currentCategory"]
+        </button>
+        <ul class="dropdown-menu">
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="Product"
+                   asp-route-category=@null>Все</a>
+            </li>
+            @foreach(var category in categories)
+            {
+                <li>
+                    <a class="dropdown-item" asp-controller="Product"
+                       asp-route-category="@category.NormalizedName">@category.Name</a>
+                </li>
+            }
+        </ul>
+    </div>
+   <partial name="_ProductPagePartial" />
+

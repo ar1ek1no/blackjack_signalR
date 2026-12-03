@@ -1,0 +1,21 @@
+@page "/"
+
+<PageTitle>Каталог музыкальных инструментов</PageTitle>
+
+<h1>Каталог музыкальных инструментов</h1>
+
+<p>
+    Учебное приложение на Blazor WebAssembly: данные приходят с API, вход выполняется
+    через Keycloak. Список объектов доступен после входа.
+</p>
+
+<AuthorizeView>
+    <Authorized>
+        <p class="text-success">Вы вошли как @context.User.Identity?.Name.</p>
+        <a class="btn btn-primary" href="items">Открыть список инструментов</a>
+    </Authorized>
+    <NotAuthorized>
+        <p class="text-muted">Чтобы увидеть список, войдите: кнопка <b>Log in</b> в правом верхнем углу.</p>
+        <p class="small text-muted">Тестовый пользователь: <code>student</code> / <code>Student123!</code></p>
+    </NotAuthorized>
+</AuthorizeView>

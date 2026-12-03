@@ -1,0 +1,67 @@
+@page "/game"
+@inject NavigationManager Navigation
+
+<PageTitle>Блэкджек</PageTitle>
+
+<h1>Блэкджек</h1>
+<p class="text-muted">
+    Цель — набрать 21 очко или подойти к нему ближе дилера, не перебрав. Играют от двух человек:
+    создайте стол и передайте его код второму игроку. Столы независимы, можно открыть несколько.
+</p>
+
+<div class="card p-3 mb-3" style="max-width: 460px">
+    <label class="form-label">Ваше имя</label>
+    <input class="form-control" @bind="_name" @bind:event="oninput" maxlength="20" placeholder="Например, Аня" />
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h4>Создать стол</h4>
+            <p class="text-muted small mb-3">Вы получите код из пяти символов, его нужно передать второму игроку.</p>
+            <button class="btn btn-success" @onclick="CreateTable" disabled="@string.IsNullOrWhiteSpace(_name)">
+                Создать стол
+            </button>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h4>Войти по коду</h4>
+            <p class="text-muted small mb-2">Код стола, который создал первый игрок.</p>
+            <input class="form-control mb-2" @bind="_code" @bind:event="oninput" maxlength="8" placeholder="КОД" />
+            <button class="btn btn-primary" @onclick="JoinTable"
+                    disabled="@(string.IsNullOrWhiteSpace(_name) || _code.Trim().Length < 3)">
+                Войти
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string _name = string.Empty;
+    private string _code = string.Empty;
+
+    private void CreateTable()
+    {
+        var id = NewCode();
+        Navigation.NavigateTo($"/game/{id}?name={Uri.EscapeDataString(_name.Trim())}");
+    }
+
+    private void JoinTable()
+    {
+        var id = new string(_code.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
+        if (id.Length < 3)
+            return;
+
+        Navigation.NavigateTo($"/game/{id}?name={Uri.EscapeDataString(_name.Trim())}");
+    }
+
+    private static string NewCode()
+    {
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        return new string(Enumerable.Range(0, 5)
+            .Select(_ => alphabet[Random.Shared.Next(alphabet.Length)])
+            .ToArray());
+    }
+}

@@ -1,0 +1,19 @@
+@using WEB_453504_ASP_NET.Domain.Models
+
+<div class="playing-card @(Card.Hidden ? "card-back" : "") @(IsRed ? "card-red" : "")">
+    @if (Card.Hidden)
+    {
+        <span class="card-back-mark">★</span>
+    }
+    else
+    {
+        <span class="card-rank">@Card.Rank</span>
+        <span class="card-suit">@Card.Suit</span>
+    }
+</div>
+
+@code {
+    [Parameter] public CardDto Card { get; set; } = new();
+
+    private bool IsRed => Card.Suit is "♥" or "♦";
+}
